@@ -40,3 +40,6 @@ Thumbs.db
 # Migration scripts (contain .env reads — not needed in repo)
 migrate.js
 migrate-run.mjs
+
+.vercel
+.env*
