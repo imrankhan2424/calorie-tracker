@@ -304,64 +304,116 @@ export default function AddFood() {
               </div>
             </div>
 
-            {/* Preview thumbnail */}
-            {preview && (
-              <div style={{ padding: '0 20px 16px', display: 'flex', justifyContent: 'center' }}>
-                <img
-                  src={preview}
-                  alt="Analyzed meal"
-                  style={{ width: '100%', maxHeight: '160px', borderRadius: '12px', objectFit: 'cover', border: '1px solid #2A3122' }}
-                />
+            <div className="responsive-grid" style={{ padding: '0 16px' }}>
+              {/* Left Column: Image preview + Totals Box (visible on desktop) */}
+              <div style={{ position: 'sticky', top: '96px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                {preview && (
+                  <div style={{ display: 'flex', justifyContent: 'center' }}>
+                    <img
+                      src={preview}
+                      alt="Analyzed meal"
+                      style={{ width: '100%', maxHeight: '240px', borderRadius: '12px', objectFit: 'cover', border: '1px solid #2A3122' }}
+                    />
+                  </div>
+                )}
+                
+                {/* Desktop-only Totals & Actions Box */}
+                <div className="card hide-on-mobile" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div>
+                    <p className="label-caps" style={{ margin: '0 0 4px' }}>Running Total</p>
+                    <div style={{ display: 'flex', gap: '10px', alignItems: 'baseline' }}>
+                      <span className="num-lg" style={{ color: '#EFFAE0' }}>
+                        {totals.calories}
+                        <span style={{ fontFamily: '"Inter"', fontSize: '0.9rem', color: '#6E7860', fontWeight: 400 }}> kcal</span>
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <div style={{ display: 'flex', gap: '12px', fontSize: '0.8rem', flexWrap: 'wrap' }}>
+                    <span style={{ fontFamily: '"Space Grotesk"', fontVariantNumeric: 'tabular-nums', color: '#22E3DA', fontWeight: 600 }}>
+                      Protein: {totals.protein}g
+                    </span>
+                    <span style={{ fontFamily: '"Space Grotesk"', fontVariantNumeric: 'tabular-nums', color: '#C6F135', fontWeight: 600 }}>
+                      Carbs: {totals.carbs}g
+                    </span>
+                    <span style={{ fontFamily: '"Space Grotesk"', fontVariantNumeric: 'tabular-nums', color: '#E8C547', fontWeight: 600 }}>
+                      Fat: {totals.fat}g
+                    </span>
+                  </div>
+
+                  <button
+                    id="btn-save-logs-desktop"
+                    className="btn-primary"
+                    onClick={handleSave}
+                    disabled={step === 'saving' || items.every(i => !i.foodName?.trim())}
+                    style={{ marginTop: '8px' }}
+                  >
+                    {step === 'saving' ? 'Saving…' : 'Save'}
+                  </button>
+
+                  {savError && (
+                    <div style={{ marginTop: '4px' }}>
+                      <ErrorState message={savError} onRetry={handleSave} compact />
+                    </div>
+                  )}
+                </div>
               </div>
-            )}
 
-            {/* Item cards */}
-            <div style={{ padding: '0 16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {items.map(item => (
-                <FoodItemCard
-                  key={item.id}
-                  item={item}
-                  onChange={handleChange}
-                  onRemove={handleRemove}
-                  isManual={item.isManual}
-                />
-              ))}
+              {/* Right Column: Editable food cards */}
+              <div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  {items.map(item => (
+                    <FoodItemCard
+                      key={item.id}
+                      item={item}
+                      onChange={handleChange}
+                      onRemove={handleRemove}
+                      isManual={item.isManual}
+                    />
+                  ))}
 
-              {/* Add item button */}
-              <button
-                id="btn-add-item"
-                onClick={handleAddManual}
-                style={{
-                  background: 'transparent',
-                  border: '1px dashed #2A3122',
-                  borderRadius: '14px',
-                  padding: '14px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '8px',
-                  cursor: 'pointer',
-                  color: '#6E7860',
-                  fontFamily: '"Inter"',
-                  fontSize: '0.875rem',
-                  transition: 'border-color 0.15s, color 0.15s',
-                }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = '#C6F135'; e.currentTarget.style.color = '#C6F135'; }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = '#2A3122'; e.currentTarget.style.color = '#6E7860'; }}
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <line x1="12" y1="5" x2="12" y2="19"/>
-                  <line x1="5" y1="12" x2="19" y2="12"/>
-                </svg>
-                Add missed item
-              </button>
+                  {/* Add item button */}
+                  <button
+                    id="btn-add-item"
+                    onClick={handleAddManual}
+                    style={{
+                      background: 'transparent',
+                      border: '1px dashed #2A3122',
+                      borderRadius: '14px',
+                      padding: '14px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      cursor: 'pointer',
+                      color: '#6E7860',
+                      fontFamily: '"Inter"',
+                      fontSize: '0.875rem',
+                      transition: 'border-color 0.15s, color 0.15s',
+                    }}
+                    onMouseEnter={e => { e.currentTarget.style.borderColor = '#C6F135'; e.currentTarget.style.color = '#C6F135'; }}
+                    onMouseLeave={e => { e.currentTarget.style.borderColor = '#2A3122'; e.currentTarget.style.color = '#6E7860'; }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <line x1="12" y1="5" x2="12" y2="19"/>
+                      <line x1="5" y1="12" x2="19" y2="12"/>
+                    </svg>
+                    Add missed item
+                  </button>
+                </div>
+              </div>
             </div>
 
-            {/* Running total + save */}
+            {/* Mobile-only sticky bottom bar */}
             <div
+              className="hide-on-desktop"
               style={{
-                position: 'sticky',
-                bottom: '72px',
+                position: 'fixed',
+                bottom: '0',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                width: '100%',
+                maxWidth: '430px',
                 background: '#0A0D08',
                 borderTop: '1px solid #2A3122',
                 padding: '14px 20px',
@@ -369,6 +421,7 @@ export default function AddFood() {
                 gap: '12px',
                 alignItems: 'center',
                 backdropFilter: 'blur(12px)',
+                zIndex: 90,
               }}
             >
               {/* Totals */}
@@ -403,15 +456,15 @@ export default function AddFood() {
               </button>
             </div>
 
-            {/* Save error */}
+            {/* Save error (Mobile) */}
             {savError && (
-              <div style={{ padding: '0 16px 16px' }}>
+              <div className="hide-on-desktop" style={{ padding: '16px 16px 96px' }}>
                 <ErrorState message={savError} onRetry={handleSave} compact />
               </div>
             )}
 
             {/* Spacer */}
-            <div style={{ height: '80px' }} />
+            <div style={{ height: '100px' }} />
           </div>
         )}
       </div>

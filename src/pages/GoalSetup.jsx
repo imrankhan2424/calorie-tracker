@@ -143,7 +143,7 @@ export default function GoalSetup({ onProfileSaved }) {
 
           {/* ─── FORM ─────────────────────────────────────────────── */}
           {(step === 'form' || step === 'calculating' || step === 'saving') && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '480px', margin: '0 auto', width: '100%' }}>
 
               {/* Weight */}
               <div>
@@ -266,82 +266,122 @@ export default function GoalSetup({ onProfileSaved }) {
 
           {/* ─── ERROR ─────────────────────────────────────────────── */}
           {step === 'error' && (
-            <>
+            <div style={{ maxWidth: '480px', margin: '0 auto', width: '100%' }}>
               <ErrorState message={error} onRetry={handleRetry} />
               <button className="btn-secondary" onClick={() => setStep('form')} style={{ marginTop: '8px' }}>
                 Edit Profile
               </button>
-            </>
+            </div>
           )}
 
           {/* ─── REVIEW ────────────────────────────────────────────── */}
           {step === 'review' && goalData && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', animation: 'slideUp 0.3s ease-out' }}>
-
-              {/* Calorie goal big number */}
-              <div
-                className="card"
-                style={{ textAlign: 'center', padding: '24px', position: 'relative', overflow: 'hidden' }}
-              >
-                <div className="glow-lime" style={{ top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: '200px', height: '200px', opacity: 0.5 }} />
-                <p className="label-caps" style={{ marginBottom: '8px' }}>Daily Calorie Goal</p>
-                <p className="num-xl" style={{ color: '#C6F135', margin: '0 0 4px' }}>
-                  {goalData.calories.toLocaleString()}
-                </p>
-                <p style={{ fontFamily: '"Inter"', fontSize: '0.8rem', color: '#6E7860', margin: 0 }}>kcal / day</p>
-              </div>
-
-              {/* Macros */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
-                {[
-                  { label: 'Protein', value: goalData.protein, color: '#22E3DA', unit: 'g' },
-                  { label: 'Carbs',   value: goalData.carbs,   color: '#C6F135', unit: 'g' },
-                  { label: 'Fat',     value: goalData.fat,     color: '#E8C547', unit: 'g' },
-                ].map(m => (
-                  <div key={m.label} className="card" style={{ textAlign: 'center', padding: '14px 8px' }}>
-                    <p className="label-caps" style={{ marginBottom: '6px' }}>{m.label}</p>
-                    <p className="num-md" style={{ color: m.color, margin: 0 }}>
-                      {m.value}
-                      <span style={{ fontFamily: '"Inter"', fontSize: '0.7rem', color: '#6E7860', fontWeight: 400 }}>{m.unit}</span>
+            <div className="setup-grid" style={{ animation: 'slideUp 0.3s ease-out' }}>
+              
+              {/* Left Column: Stats Summary Card */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                  <p className="label-caps" style={{ margin: 0 }}>Your Stats</p>
+                  <div className="divider" />
+                  
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div>
+                      <p className="label-caps" style={{ margin: '0 0 2px', fontSize: '0.6rem' }}>Weight</p>
+                      <p style={{ margin: 0, fontFamily: '"Space Grotesk"', fontWeight: 700, color: '#EFFAE0' }}>{form.weight_kg} kg</p>
+                    </div>
+                    <div>
+                      <p className="label-caps" style={{ margin: '0 0 2px', fontSize: '0.6rem' }}>Height</p>
+                      <p style={{ margin: 0, fontFamily: '"Space Grotesk"', fontWeight: 700, color: '#EFFAE0' }}>{form.height_cm} cm</p>
+                    </div>
+                    <div>
+                      <p className="label-caps" style={{ margin: '0 0 2px', fontSize: '0.6rem' }}>Age</p>
+                      <p style={{ margin: 0, fontFamily: '"Space Grotesk"', fontWeight: 700, color: '#EFFAE0' }}>{form.age} years</p>
+                    </div>
+                    <div>
+                      <p className="label-caps" style={{ margin: '0 0 2px', fontSize: '0.6rem' }}>Sex</p>
+                      <p style={{ margin: 0, fontFamily: '"Space Grotesk"', fontWeight: 700, color: '#EFFAE0' }}>
+                        {form.sex.charAt(0).toUpperCase() + form.sex.slice(1)}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="divider" />
+                  <div>
+                    <p className="label-caps" style={{ margin: '0 0 2px', fontSize: '0.6rem' }}>Activity Level</p>
+                    <p style={{ margin: 0, fontFamily: '"Inter"', fontWeight: 600, color: '#C4CDB6', fontSize: '0.875rem' }}>
+                      {ACTIVITY_OPTIONS.find(o => o.value === form.activity_level)?.label || form.activity_level}
                     </p>
                   </div>
-                ))}
+                </div>
               </div>
 
-              {/* BMI */}
-              {bmi && (
-                <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontFamily: '"Inter"', fontSize: '0.875rem', color: '#C4CDB6' }}>BMI</span>
-                  <span style={{ fontFamily: '"Space Grotesk"', fontVariantNumeric: 'tabular-nums', fontWeight: 700, fontSize: '1rem', color: '#EFFAE0' }}>
-                    {bmi}
-                    <span style={{ fontFamily: '"Inter"', fontSize: '0.75rem', color: '#6E7860', fontWeight: 400 }}> · {bmiCategory(bmi)}</span>
-                  </span>
-                </div>
-              )}
-
-              {/* Reasoning */}
-              {goalData.reasoning && (
-                <div className="card" style={{ borderColor: 'rgba(198,241,53,0.15)' }}>
-                  <p className="label-caps" style={{ marginBottom: '8px', color: '#C6F135' }}>Why this goal?</p>
-                  <p style={{ fontFamily: '"Inter"', fontSize: '0.85rem', color: '#C4CDB6', margin: 0, lineHeight: 1.6 }}>
-                    {goalData.reasoning}
+              {/* Right Column: Goal calculations & reasoning */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                {/* Calorie goal big number */}
+                <div
+                  className="card"
+                  style={{ textAlign: 'center', padding: '24px', position: 'relative', overflow: 'hidden' }}
+                >
+                  <div className="glow-lime" style={{ top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: '200px', height: '200px', opacity: 0.5 }} />
+                  <p className="label-caps" style={{ marginBottom: '8px' }}>Daily Calorie Goal</p>
+                  <p className="num-xl" style={{ color: '#C6F135', margin: '0 0 4px' }}>
+                    {goalData.calories.toLocaleString()}
                   </p>
+                  <p style={{ fontFamily: '"Inter"', fontSize: '0.8rem', color: '#6E7860', margin: 0 }}>kcal / day</p>
                 </div>
-              )}
 
-              {/* Action buttons */}
-              <button
-                className="btn-primary"
-                onClick={handleSave}
-                disabled={step === 'saving'}
-                id="btn-save-goal"
-              >
-                {step === 'saving' ? 'Saving…' : 'Save & Start Tracking'}
-              </button>
+                {/* Macros */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
+                  {[
+                    { label: 'Protein', value: goalData.protein, color: '#22E3DA', unit: 'g' },
+                    { label: 'Carbs',   value: goalData.carbs,   color: '#C6F135', unit: 'g' },
+                    { label: 'Fat',     value: goalData.fat,     color: '#E8C547', unit: 'g' },
+                  ].map(m => (
+                    <div key={m.label} className="card" style={{ textAlign: 'center', padding: '14px 8px' }}>
+                      <p className="label-caps" style={{ marginBottom: '6px' }}>{m.label}</p>
+                      <p className="num-md" style={{ color: m.color, margin: 0 }}>
+                        {m.value}
+                        <span style={{ fontFamily: '"Inter"', fontSize: '0.7rem', color: '#6E7860', fontWeight: 400 }}>{m.unit}</span>
+                      </p>
+                    </div>
+                  ))}
+                </div>
 
-              <button className="btn-secondary" onClick={() => setStep('form')} id="btn-edit-profile">
-                Edit Profile
-              </button>
+                {/* BMI */}
+                {bmi && (
+                  <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontFamily: '"Inter"', fontSize: '0.875rem', color: '#C4CDB6' }}>BMI</span>
+                    <span style={{ fontFamily: '"Space Grotesk"', fontVariantNumeric: 'tabular-nums', fontWeight: 700, fontSize: '1rem', color: '#EFFAE0' }}>
+                      {bmi}
+                      <span style={{ fontFamily: '"Inter"', fontSize: '0.75rem', color: '#6E7860', fontWeight: 400 }}> · {bmiCategory(bmi)}</span>
+                    </span>
+                  </div>
+                )}
+
+                {/* Reasoning */}
+                {goalData.reasoning && (
+                  <div className="card" style={{ borderColor: 'rgba(198,241,53,0.15)' }}>
+                    <p className="label-caps" style={{ marginBottom: '8px', color: '#C6F135' }}>Why this goal?</p>
+                    <p style={{ fontFamily: '"Inter"', fontSize: '0.85rem', color: '#C4CDB6', margin: 0, lineHeight: 1.6 }}>
+                      {goalData.reasoning}
+                    </p>
+                  </div>
+                )}
+
+                {/* Action buttons */}
+                <button
+                  className="btn-primary"
+                  onClick={handleSave}
+                  disabled={step === 'saving'}
+                  id="btn-save-goal"
+                >
+                  {step === 'saving' ? 'Saving…' : 'Save & Start Tracking'}
+                </button>
+
+                <button className="btn-secondary" onClick={() => setStep('form')} id="btn-edit-profile-back">
+                  Edit Profile
+                </button>
+              </div>
             </div>
           )}
         </div>

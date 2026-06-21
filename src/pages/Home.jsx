@@ -122,103 +122,106 @@ export default function Home({ profile }) {
           </button>
         </div>
 
-        {/* ─── HERO RING + MACROS CARD ─────────────────────────── */}
-        <div style={{ padding: '20px 16px 0' }}>
-          <div
-            className="card"
-            style={{
-              position: 'relative',
-              overflow: 'hidden',
-              boxShadow: isOver
-                ? '0 0 40px 8px rgba(255,59,59,0.15)'
-                : '0 0 40px 8px rgba(198,241,53,0.08)',
-              transition: 'box-shadow 0.6s ease',
-            }}
-          >
-            {/* Ring */}
-            <div style={{ display: 'flex', justifyContent: 'center', padding: '16px 0 8px' }}>
-              <CalorieRing total={totals.calories} goal={goal} />
-            </div>
+        {/* ─── RESPONSIVE GRID CONTAINER ─────────────────────────── */}
+        <div className="responsive-grid">
+          {/* Left Column: Hero Ring & Macros Card */}
+          <div>
+            <div
+              className="card"
+              style={{
+                position: 'relative',
+                overflow: 'hidden',
+                boxShadow: isOver
+                  ? '0 0 40px 8px rgba(255,59,59,0.15)'
+                  : '0 0 40px 8px rgba(198,241,53,0.08)',
+                transition: 'box-shadow 0.6s ease',
+              }}
+            >
+              {/* Ring */}
+              <div style={{ display: 'flex', justifyContent: 'center', padding: '16px 0 8px' }}>
+                <CalorieRing total={totals.calories} goal={goal} />
+              </div>
 
-            {/* Goal label */}
-            <div style={{ textAlign: 'center', marginBottom: '4px' }}>
-              <span style={{ fontFamily: '"Inter"', fontSize: '0.75rem', color: '#6E7860' }}>
-                Goal: <span style={{ fontFamily: '"Space Grotesk"', fontVariantNumeric: 'tabular-nums', color: '#C4CDB6' }}>{goal.toLocaleString()}</span> kcal
-              </span>
-            </div>
-
-            {/* Overflow delta banner */}
-            {isOver && (
-              <div
-                style={{
-                  textAlign: 'center',
-                  padding: '8px',
-                  background: 'rgba(255,59,59,0.08)',
-                  borderTop: '1px solid rgba(255,59,59,0.15)',
-                  marginTop: '4px',
-                  animation: 'fadeIn 0.3s ease-out',
-                }}
-                role="alert"
-                aria-live="polite"
-              >
-                <span style={{ fontFamily: '"Space Grotesk"', fontVariantNumeric: 'tabular-nums', fontWeight: 700, fontSize: '0.875rem', color: '#FF3B3B' }}>
-                  ⚠ {delta}
+              {/* Goal label */}
+              <div style={{ textAlign: 'center', marginBottom: '4px' }}>
+                <span style={{ fontFamily: '"Inter"', fontSize: '0.75rem', color: '#6E7860' }}>
+                  Goal: <span style={{ fontFamily: '"Space Grotesk"', fontVariantNumeric: 'tabular-nums', color: '#C4CDB6' }}>{goal.toLocaleString()}</span> kcal
                 </span>
               </div>
+
+              {/* Overflow delta banner */}
+              {isOver && (
+                <div
+                  style={{
+                    textAlign: 'center',
+                    padding: '8px',
+                    background: 'rgba(255,59,59,0.08)',
+                    borderTop: '1px solid rgba(255,59,59,0.15)',
+                    marginTop: '4px',
+                    animation: 'fadeIn 0.3s ease-out',
+                  }}
+                  role="alert"
+                  aria-live="polite"
+                >
+                  <span style={{ fontFamily: '"Space Grotesk"', fontVariantNumeric: 'tabular-nums', fontWeight: 700, fontSize: '0.875rem', color: '#FF3B3B' }}>
+                    ⚠ {delta}
+                  </span>
+                </div>
+              )}
+
+              <div className="divider" style={{ margin: '12px 0 0' }} />
+
+              {/* Macro bar */}
+              {loading ? (
+                <SkeletonMacroBar />
+              ) : (
+                <MacroBar
+                  totals={{ protein: totals.protein, carbs: totals.carbs, fat: totals.fat }}
+                  goals={{
+                    goal_protein: profile?.goal_protein || 0,
+                    goal_carbs:   profile?.goal_carbs   || 0,
+                    goal_fat:     profile?.goal_fat     || 0,
+                  }}
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Right Column: Today's Log List */}
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 0 10px' }}>
+              <p className="label-caps" style={{ margin: 0 }}>Today's Log</p>
+              {logs.length > 0 && (
+                <span className="pill pill-lime" aria-label={`${logs.length} items logged`}>
+                  {logs.length} items
+                </span>
+              )}
+            </div>
+
+            {loading && <SkeletonLogList rows={3} />}
+
+            {!loading && error && (
+              <ErrorState message={error} onRetry={fetchLogs} compact />
             )}
 
-            <div className="divider" style={{ margin: '12px 0 0' }} />
-
-            {/* Macro bar */}
-            {loading ? (
-              <SkeletonMacroBar />
-            ) : (
-              <MacroBar
-                totals={{ protein: totals.protein, carbs: totals.carbs, fat: totals.fat }}
-                goals={{
-                  goal_protein: profile?.goal_protein || 0,
-                  goal_carbs:   profile?.goal_carbs   || 0,
-                  goal_fat:     profile?.goal_fat     || 0,
-                }}
+            {!loading && !error && logs.length === 0 && (
+              <EmptyState
+                icon="🍽️"
+                title="No food logged yet today"
+                message="Tap Add Food to get started — Gemini will analyze your photo."
+                action="Add Food"
+                onAction={() => navigate('/add')}
               />
             )}
+
+            {!loading && !error && groups.map(group => (
+              <MealGroup
+                key={group.photo_group_id}
+                group={group}
+                onDeleteItem={handleDeleteItem}
+              />
+            ))}
           </div>
-        </div>
-
-        {/* ─── LOG LIST ───────────────────────────────────────────── */}
-        <div style={{ marginTop: '20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px 10px' }}>
-            <p className="label-caps" style={{ margin: 0 }}>Today's Log</p>
-            {logs.length > 0 && (
-              <span className="pill pill-lime" aria-label={`${logs.length} items logged`}>
-                {logs.length} items
-              </span>
-            )}
-          </div>
-
-          {loading && <SkeletonLogList rows={3} />}
-
-          {!loading && error && (
-            <ErrorState message={error} onRetry={fetchLogs} compact />
-          )}
-
-          {!loading && !error && logs.length === 0 && (
-            <EmptyState
-              icon="🍽️"
-              title="No food logged yet today"
-              message="Tap Add Food to get started — take a photo of your meal and Gemini will analyze it."
-              action="Add Food"
-              onAction={() => navigate('/add')}
-            />
-          )}
-
-          {!loading && !error && groups.map(group => (
-            <MealGroup
-              key={group.photo_group_id}
-              group={group}
-              onDeleteItem={handleDeleteItem}
-            />
-          ))}
         </div>
 
         {/* Spacer for bottom nav */}

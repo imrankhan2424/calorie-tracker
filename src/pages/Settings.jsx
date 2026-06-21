@@ -110,94 +110,102 @@ export default function Settings({ profile, onProfileReset }) {
           </h1>
         </div>
 
-        {/* Profile overview */}
-        {profile && (
-          <div style={{ padding: '0 16px 20px' }}>
-            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <p style={{ fontFamily: '"Inter"', fontWeight: 700, fontSize: '0.9rem', color: '#EFFAE0', margin: 0 }}>
-                  Current Goal
-                </p>
-                <span className="pill pill-lime">Active</span>
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                {[
-                  { label: 'Calories', value: `${profile.goal_calories} kcal`, color: '#EFFAE0' },
-                  { label: 'BMI',      value: `${profile.bmi} (${bmiLabel(profile.bmi)})`, color: '#C4CDB6' },
-                  { label: 'Protein',  value: `${profile.goal_protein}g`,  color: '#22E3DA' },
-                  { label: 'Carbs',    value: `${profile.goal_carbs}g`,    color: '#C6F135' },
-                  { label: 'Fat',      value: `${profile.goal_fat}g`,      color: '#E8C547' },
-                  { label: 'Activity', value: actLabel(profile.activity_level), color: '#C4CDB6' },
-                ].map(m => (
-                  <div key={m.label}>
-                    <p className="label-caps" style={{ marginBottom: '2px' }}>{m.label}</p>
-                    <p style={{ fontFamily: '"Space Grotesk"', fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: '0.875rem', color: m.color, margin: 0 }}>
-                      {m.value}
+        {/* ─── RESPONSIVE GRID WRAPPER ─────────────────────────── */}
+        <div className="responsive-grid">
+          {/* Left Column: Profile Card */}
+          <div>
+            {profile && (
+              <div style={{ padding: '0 16px 20px' }}>
+                <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <p style={{ fontFamily: '"Inter"', fontWeight: 700, fontSize: '0.9rem', color: '#EFFAE0', margin: 0 }}>
+                      Current Goal
                     </p>
+                    <span className="pill pill-lime">Active</span>
                   </div>
-                ))}
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                    {[
+                      { label: 'Calories', value: `${profile.goal_calories} kcal`, color: '#EFFAE0' },
+                      { label: 'BMI',      value: `${profile.bmi} (${bmiLabel(profile.bmi)})`, color: '#C4CDB6' },
+                      { label: 'Protein',  value: `${profile.goal_protein}g`,  color: '#22E3DA' },
+                      { label: 'Carbs',    value: `${profile.goal_carbs}g`,    color: '#C6F135' },
+                      { label: 'Fat',      value: `${profile.goal_fat}g`,      color: '#E8C547' },
+                      { label: 'Activity', value: actLabel(profile.activity_level), color: '#C4CDB6' },
+                    ].map(m => (
+                      <div key={m.label}>
+                        <p className="label-caps" style={{ marginBottom: '2px' }}>{m.label}</p>
+                        <p style={{ fontFamily: '"Space Grotesk"', fontVariantNumeric: 'tabular-nums', fontWeight: 600, fontSize: '0.875rem', color: m.color, margin: 0 }}>
+                          {m.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  {profile.goal_reasoning && (
+                    <p style={{ fontFamily: '"Inter"', fontSize: '0.75rem', color: '#6E7860', margin: '4px 0 0', lineHeight: 1.5, borderTop: '1px solid #2A3122', paddingTop: '10px' }}>
+                      {profile.goal_reasoning}
+                    </p>
+                  )}
+                </div>
               </div>
+            )}
+          </div>
 
-              {profile.goal_reasoning && (
-                <p style={{ fontFamily: '"Inter"', fontSize: '0.75rem', color: '#6E7860', margin: '4px 0 0', lineHeight: 1.5, borderTop: '1px solid #2A3122', paddingTop: '10px' }}>
-                  {profile.goal_reasoning}
+          {/* Right Column: Settings Sections */}
+          <div>
+            {/* Profile section */}
+            <Section title="Profile">
+              <SettingRow
+                id="btn-edit-profile"
+                icon="📊"
+                label="Edit Profile & Goal"
+                desc="Recalculates your calorie goal via Gemini"
+                onClick={() => navigate('/setup')}
+                accent
+              />
+            </Section>
+
+            {/* Export section */}
+            <Section title="Export & Backup">
+              <SettingRow
+                id="btn-export-json"
+                icon="📦"
+                label="Export as JSON"
+                desc="Full data backup — versioned format, easy to restore"
+                onClick={handleExportJSON}
+                disabled={exporting}
+              />
+              <SettingRow
+                id="btn-export-csv"
+                icon="📊"
+                label="Export as CSV"
+                desc="One row per entry — open in Excel or Sheets"
+                onClick={handleExportCSV}
+                disabled={exporting}
+              />
+            </Section>
+
+            {exportError && (
+              <div style={{ padding: '0 16px' }}>
+                <ErrorState message={exportError} onRetry={handleExportJSON} compact />
+              </div>
+            )}
+
+            {/* About info */}
+            <Section title="About">
+              <div style={{ padding: '14px 16px', borderBottom: 'none' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontFamily: '"Inter"', fontSize: '0.875rem', color: '#C4CDB6' }}>CalTrack</span>
+                  <span style={{ fontFamily: '"Space Grotesk"', fontSize: '0.875rem', color: '#6E7860' }}>v1.0</span>
+                </div>
+                <p style={{ fontFamily: '"Inter"', fontSize: '0.75rem', color: '#6E7860', margin: '8px 0 0', lineHeight: 1.5 }}>
+                  Personal calorie tracker powered by Gemini 2.5 Flash. Data stored in Supabase. Export regularly as a backup.
                 </p>
-              )}
-            </div>
+              </div>
+            </Section>
           </div>
-        )}
-
-        {/* Profile section */}
-        <Section title="Profile">
-          <SettingRow
-            id="btn-edit-profile"
-            icon="📊"
-            label="Edit Profile & Goal"
-            desc="Recalculates your calorie goal via Gemini"
-            onClick={() => navigate('/setup')}
-            accent
-          />
-        </Section>
-
-        {/* Export section */}
-        <Section title="Export & Backup">
-          <SettingRow
-            id="btn-export-json"
-            icon="📦"
-            label="Export as JSON"
-            desc="Full data backup — versioned format, easy to restore"
-            onClick={handleExportJSON}
-            disabled={exporting}
-          />
-          <SettingRow
-            id="btn-export-csv"
-            icon="📊"
-            label="Export as CSV"
-            desc="One row per entry — open in Excel or Sheets"
-            onClick={handleExportCSV}
-            disabled={exporting}
-          />
-        </Section>
-
-        {exportError && (
-          <div style={{ padding: '0 16px' }}>
-            <ErrorState message={exportError} onRetry={handleExportJSON} compact />
-          </div>
-        )}
-
-        {/* App info */}
-        <Section title="About">
-          <div style={{ padding: '14px 16px', borderBottom: 'none' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontFamily: '"Inter"', fontSize: '0.875rem', color: '#C4CDB6' }}>CalTrack</span>
-              <span style={{ fontFamily: '"Space Grotesk"', fontSize: '0.875rem', color: '#6E7860' }}>v1.0</span>
-            </div>
-            <p style={{ fontFamily: '"Inter"', fontSize: '0.75rem', color: '#6E7860', margin: '8px 0 0', lineHeight: 1.5 }}>
-              Personal calorie tracker powered by Gemini 2.5 Flash. Data stored in Supabase. Export regularly as a backup.
-            </p>
-          </div>
-        </Section>
+        </div>
 
         <div style={{ height: '32px' }} />
       </div>
